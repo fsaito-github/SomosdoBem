@@ -1,0 +1,2 @@
+# SomosdoBem - AI Calendar Assistant
+
