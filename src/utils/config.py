@@ -29,6 +29,10 @@ class Settings(BaseSettings):
     power_automate_webhook_url: str
     power_automate_timezone: str = "America/Sao_Paulo"  # Default timezone
 
+    # Power Platform / WhatsApp
+    power_platform_whatsapp_group_id: str | None = None  # WhatsApp group ID for Power Platform notifications (e.g., 120363422582210706@g.us)
+    power_platform_fallback_whatsapp_number: str | None = None  # Fallback WhatsApp number for Power Platform notifications (deprecated, use group_id)
+
     # Application
     app_secret_key: str
     app_env: str = "development"

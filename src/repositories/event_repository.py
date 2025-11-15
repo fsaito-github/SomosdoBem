@@ -68,6 +68,19 @@ def get_event_by_id(db: Session, event_id: int) -> Optional[Event]:
     return db.query(Event).filter(Event.id == event_id).first()
 
 
+def get_event_by_outlook_id(db: Session, outlook_event_id: str) -> Optional[Event]:
+    """Get event by Outlook event ID.
+
+    Args:
+        db: Database session
+        outlook_event_id: Outlook event ID
+
+    Returns:
+        Event object or None if not found
+    """
+    return db.query(Event).filter(Event.outlook_event_id == outlook_event_id).first()
+
+
 def get_events_by_user_id(db: Session, user_id: int) -> List[Event]:
     """Get all events for a user.
 

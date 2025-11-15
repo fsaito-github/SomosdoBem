@@ -4,7 +4,7 @@ import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from src.api.routes import waha_webhook, events, auth
+from src.api.routes import waha_webhook, events, auth, power_platform
 
 # Configure logging
 import os
@@ -62,6 +62,7 @@ app.add_middleware(
 app.include_router(waha_webhook.router, prefix="/api/waha", tags=["WAHA"])
 app.include_router(events.router, prefix="/api/events", tags=["Events"])
 app.include_router(auth.router, prefix="/api/auth", tags=["Auth"])
+app.include_router(power_platform.router, prefix="/api/power-platform", tags=["Power Platform"])
 
 
 @app.get("/")

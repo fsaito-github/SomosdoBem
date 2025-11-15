@@ -68,11 +68,25 @@ def get_user_by_whatsapp_id(db: Session, whatsapp_id: str) -> Optional[User]:
     return db.query(User).filter(User.whatsapp_id == whatsapp_id).first()
 
 
+def get_user_by_email(db: Session, email: str) -> Optional[User]:
+    """Get user by email.
+
+    Args:
+        db: Database session
+        email: User email address
+
+    Returns:
+        User object or None if not found
+    """
+    return db.query(User).filter(User.email == email).first()
+
+
 def update_user(
     db: Session,
     user_id: int,
     name: Optional[str] = None,
     phone_number: Optional[str] = None,
+    email: Optional[str] = None,
 ) -> Optional[User]:
     """Update user.
 
@@ -81,6 +95,7 @@ def update_user(
         user_id: User ID
         name: New name (optional)
         phone_number: New phone number (optional)
+        email: New email (optional)
 
     Returns:
         Updated User object or None if not found
@@ -97,6 +112,8 @@ def update_user(
             user.name = name
         if phone_number is not None:
             user.phone_number = phone_number
+        if email is not None:
+            user.email = email
 
         db.commit()
         db.refresh(user)

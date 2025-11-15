@@ -60,6 +60,10 @@ This MVP provides a functional calendar assistant that:
    - Webhook URL: `http://your-server:8000/api/waha/webhook`
    - See WAHA documentation for webhook configuration
 
+8. (Optional) For Power Platform integration, use ngrok to expose the endpoint:
+   - See [Power Platform Ngrok Guide](docs/POWER_PLATFORM_NGROK.md) for setup instructions
+   - Endpoint: `/api/power-platform/events`
+
 ## Environment Variables
 
 See `.env.example` for all required environment variables.
@@ -74,6 +78,7 @@ See `.env.example` for all required environment variables.
 
 **Optional variables:**
 - `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, `MICROSOFT_TENANT_ID`, `MICROSOFT_REDIRECT_URI`: Microsoft OAuth (for future direct Graph API integration)
+- `POWER_PLATFORM_FALLBACK_WHATSAPP_NUMBER`: WhatsApp number to use when user doesn't have a valid WhatsApp ID (for Power Platform notifications)
 
 ## Project Structure
 
@@ -97,15 +102,41 @@ Run tests:
 pytest
 ```
 
+## API Endpoints
+
+### Power Platform Integration
+
+**Endpoint**: `POST /api/power-platform/events`
+
+Receives Outlook calendar events from Power Platform and sends consolidated WhatsApp notifications.
+
+**Features**:
+- Automatic user identification by email (organizer field)
+- Automatic user creation if not found
+- Duplicate event detection (by Outlook event ID)
+- UTC to GMT-3 timezone conversion
+- Consolidated WhatsApp notifications (all events in one message)
+
+**See**: [Power Platform Ngrok Guide](docs/POWER_PLATFORM_NGROK.md) for setup instructions
+
+### Other Endpoints
+
+- `POST /api/waha/webhook` - Receives WhatsApp messages via WAHA
+- `GET /api/events` - List events
+- `POST /api/events` - Create event
+- `GET /api/auth/users` - List users
+
 ## Documentation
 
 - [Power Automate Integration Guide](docs/POWER_AUTOMATE_INTEGRATION.md) - How to set up Power Automate flow
+- [Power Platform Ngrok Guide](docs/POWER_PLATFORM_NGROK.md) - How to use ngrok for Power Platform webhook
 - [Logs Guide](VER_LOGS.md) - How to check application logs
 - [Validation Plan](docs/VALIDATION_PLAN.md) - Complete validation strategy
 - [Fundamental Validations](docs/VALIDATION_PLAN_FUNDAMENTAL.md) - Critical validations implemented
 
 ## Architecture
 
+### Main Flow (WhatsApp → Outlook)
 ```
 WhatsApp → WAHA → SomosdoBem API → Azure OpenAI → Power Automate → Outlook Calendar
                 ↓
@@ -121,6 +152,22 @@ WhatsApp → WAHA → SomosdoBem API → Azure OpenAI → Power Automate → Out
 7. SomosdoBem calls Power Automate webhook to create event
 8. Power Automate creates event in Outlook Calendar
 9. SomosdoBem saves event to database and sends confirmation via WhatsApp
+
+### Reverse Flow (Outlook → WhatsApp)
+```
+Power Platform (diário) → SomosdoBem API → Identificar Usuário → Enviar via WAHA → WhatsApp
+                                    ↓
+                            PostgreSQL Database
+```
+
+1. Power Platform captures Outlook calendar events daily
+2. Power Platform sends events to SomosdoBem API endpoint (`/api/power-platform/events`)
+3. SomosdoBem identifies user by email (organizer) or user_id
+4. SomosdoBem saves events to database (avoiding duplicates)
+5. SomosdoBem sends consolidated WhatsApp notification with all events
+6. User receives notification via WhatsApp
+
+**Note**: The Power Platform endpoint automatically converts UTC timestamps to GMT-3 (America/Sao_Paulo) timezone.
 
 ## License
 
